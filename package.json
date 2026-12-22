@@ -2,7 +2,7 @@
   "name": "accesso-chrome-extension",
   "displayName": "Accesso - アクセッソ",
   "description": "Accesso [アクセッソ] helps developers test cross-origin requests by bypassing the browser CORS policy",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "author": "Vittorio Scaperrotta",
   "license": "MIT",
