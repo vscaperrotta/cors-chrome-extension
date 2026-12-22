@@ -1,48 +1,22 @@
 /**
  * @file background.js
- * Service worker for the CORS Bypasser extension using declarativeNetRequest.
+ * Service worker for the Accesso extension using declarativeNetRequest.
  */
 
 // If you're using the webextension-polyfill library:
-import Browser from "webextension-polyfill";
-
-/**
- * Indicates whether the extension is globally enabled or disabled.
- * @type {boolean}
- */
-let isEnabled = false;
-
-/**
- * List of methods allowed in the Access-Control-Allow-Methods header.
- * Defaults to all.
- * @type {string[]}
- */
 let allowedMethods = ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
 
-/**
- * Load allowedMethods from storage at startup.
- */
-chrome.storage.local.get(["allowedMethods"], (res) => {
-  if (Array.isArray(res.allowedMethods)) {
-    allowedMethods = res.allowedMethods;
-  }
-});
+async function getEnabled() {
+  const rules = await chrome.declarativeNetRequest.getDynamicRules();
+  return rules.some((rule) => rule.id === 1);
+}
 
-/**
- * Watch for changes in allowedMethods within chrome.storage.
- */
-chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "local" && changes.allowedMethods) {
-    const newValue = changes.allowedMethods.newValue;
-    if (Array.isArray(newValue)) {
-      allowedMethods = newValue;
-      // If the extension is currently enabled, update the rule to reflect the new methods.
-      if (isEnabled) {
-        enableCORSRule();
-      }
-    }
-  }
-});
+async function loadMethods() {
+  const result = await chrome.storage.local.get("allowedMethods");
+  allowedMethods = Array.isArray(result.allowedMethods) ? result.allowedMethods : ["GET", "POST", "PUT", "DELETE", "OPTIONS"];
+}
+
+
 
 /**
  * Builds a single dynamic rule for declarativeNetRequest,
@@ -101,51 +75,24 @@ function getCORSRule() {
   };
 }
 
-/**
- * Enables (adds) the dynamic rule for CORS.
- */
-async function enableCORSRule() {
-  try {
-    // Remove any existing rule with the same ID, then add an updated one
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [1],
-      addRules: [getCORSRule()]
-    });
-    console.log("CORS rule ENABLED");
-  } catch (error) {
-    console.error("Error enabling CORS rule:", error);
-  }
+async function setEnabled(enabled) {
+  await loadMethods();
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [1],
+    addRules: enabled ? [getCORSRule()] : [],
+  });
+  return enabled;
 }
 
-/**
- * Disables (removes) the dynamic rule for CORS.
- */
-async function disableCORSRule() {
-  try {
-    // Simply remove the rule with ID=1
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [1],
-      addRules: []
-    });
-    console.log("CORS rule DISABLED");
-  } catch (error) {
-    console.error("Error disabling CORS rule:", error);
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.allowedMethods) {
+    getEnabled().then((enabled) => enabled && setEnabled(true)).catch(console.error);
   }
-}
+});
 
-/**
- * Toggles isEnabled when the user clicks the extension icon.
- */
-Browser.action.onClicked.addListener(async () => {
-  isEnabled = !isEnabled;
-
-  if (isEnabled) {
-    await enableCORSRule();
-    Browser.action.setIcon({ path: "../icon-enabled.png" });
-    console.log("CORS Bypasser: enabled");
-  } else {
-    await disableCORSRule();
-    Browser.action.setIcon({ path: "../icon-disabled.png" });
-    console.log("CORS Bypasser: disabled");
-  }
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action !== "ACCESSO_GET_STATE" && message.action !== "ACCESSO_SET_STATE") return false;
+  const operation = message.action === "ACCESSO_GET_STATE" ? getEnabled() : setEnabled(Boolean(message.enabled));
+  operation.then((enabled) => sendResponse({ enabled })).catch((error) => sendResponse({ error: error.message }));
+  return true;
 });

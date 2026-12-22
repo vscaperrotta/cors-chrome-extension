@@ -1,37 +1,25 @@
-### TODO - Future Implementations
+# TODO — Accesso
 
-Here are some possible ideas and improvements to further develop the extension:
+Open items and ideas are proposals, not a committed release plan.
 
-1. **State Persistence Management**
-   - Save the `isEnabled` variable in `chrome.storage` (local or sync) so that the extension remembers whether it’s enabled or disabled even after the browser restarts or the service worker reloads.
+## High priority
 
-2. **Configuration Popup**
-   - Add a popup interface (HTML + JS) that appears when the extension icon is clicked.
-   - Allow configuration of:
-     - Custom CORS (specific origins instead of `*`).
-     - Allowed methods (`GET`, `POST`, etc.).
-     - Custom headers (`X-My-Header`, `Authorization`, etc.).
+- [ ] Synchronize the enabled state and icon with the actual dynamic rule after service worker or browser restarts.
+- [ ] Resolve the remaining ESLint errors and keep `npm run lint` passing.
 
-3. **Per-Tab Activation**
-   - Implement a map `(tabId) => activationState` to enable/disable CORS bypass only on certain tabs.
-   - Provide a different visual state per tab (e.g., a different icon for tabs where the extension is active).
+## Medium priority
 
-4. **Whitelist/Blacklist**
-   - Introduce a list of allowed (whitelist) or blocked (blacklist) sites or URL patterns.
-   - The extension only modifies headers if the domain is on the whitelist or not on the blacklist.
+- [ ] Explore limiting activation to selected tabs, with a clear per-tab indicator.
+- [ ] Explore allowlists and blocklists for sites or URL patterns.
+- [ ] Extend the existing options page to configure allowed origins and headers; allowed methods are already configurable.
+- [ ] Manually verify CORS behavior against a controlled test endpoint, including preflight requests.
 
-5. **Advanced Logging**
-   - Create a logging system showing:
-     - Which requests the extension acts upon.
-     - Which headers are modified.
-     - Display this information in a dedicated panel (for example, in `options.html`).
+## Low priority
 
-6. **Integration with a Custom Proxy Server**
-   - Instead of modifying headers within the browser, offer an option to forward requests through a configured proxy that handles CORS at the server level.
-   - This provides greater control and reduces risks of incompatibilities with future Chrome limitations.
+- [ ] Explore a popup for CORS configuration, considering how it would affect the current icon-click toggle.
+- [ ] Explore a request log showing affected requests and modified headers, subject to browser API limitations.
+- [ ] Explore an optional custom proxy as a separate approach to handling CORS.
 
-7. **Advanced Options Interface**
-   - Add an `options.html` page with a graphical interface to customize:
-     - Specific origins to allow instead of `*`.
-     - Allowed methods and headers.
-   - Save the settings in `chrome.storage`.
+## Done
+
+No completed items recorded yet.

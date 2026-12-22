@@ -1,112 +1,55 @@
-// src/options.jsx
-import { useEffect, useState } from "react";
-
+import { useEffect, useState } from 'react';
 import defaultMethods from '@utils/defaultMethods';
-
-import Alert from './components/Alert';
-import Button from './components/Button';
 import Checkbox from './components/Checkbox';
-import Section from './components/Section';
-import Footer from './components/Footer';
-
 import pkgJson from '../../package.json';
-import messages from "./modules/messages";
 
+export default function App() {
+  const [methods, setMethods] = useState(defaultMethods);
+  const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(true);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
-function App() {
-  // States
-  const [allowedMethods, setAllowedMethods] = useState(defaultMethods);
-  const [hasAlert, setHasAlert] = useState(false);
-
-  // Load saved methods from chrome.storage on component mount
   useEffect(() => {
-    chrome.storage.local.get(["allowedMethods"], (result) => {
-      if (Array.isArray(result.allowedMethods)) {
-        setAllowedMethods(result.allowedMethods);
-      }
-    });
+    Promise.all([chrome.storage.local.get('allowedMethods'), chrome.runtime.sendMessage({ action: 'ACCESSO_GET_STATE' })])
+      .then(([stored, state]) => {
+        if (state?.error) throw new Error(state.error);
+        if (Array.isArray(stored.allowedMethods)) setMethods(stored.allowedMethods);
+        setEnabled(Boolean(state?.enabled));
+      })
+      .catch(() => setError('Could not load Accesso. Please try again.'))
+      .finally(() => setBusy(false));
   }, []);
 
-  // Toggle method in allowedMethods state
-  const handleCheckboxChange = (method) => {
-    setAllowedMethods((prev) =>
-      prev.includes(method)
-        ? prev.filter((m) => m !== method)
-        : [...prev, method]
-    );
-  };
+  async function toggle() {
+    setBusy(true); setError('');
+    try {
+      const state = await chrome.runtime.sendMessage({ action: 'ACCESSO_SET_STATE', enabled: !enabled });
+      if (!state || state.error) throw new Error(state?.error);
+      setEnabled(state.enabled);
+    } catch { setError('Could not update Accesso. Please try again.'); }
+    finally { setBusy(false); }
+  }
 
-  // Save to chrome.storage
-  const saveMethods = () => {
-    chrome.storage.local.set({ allowedMethods }, () => {
-      setHasAlert(true)
+  async function save(nextMethods, label) {
+    setError('');
+    try {
+      await chrome.storage.local.set({ allowedMethods: nextMethods });
+      setMethods(nextMethods); setMessage(label);
+    } catch { setError('Could not save your settings.'); }
+  }
 
-      // Restore alert state to default state
-      setTimeout(() => {
-        setHasAlert(false)
-      }, 3000)
-    });
-  };
-
-  // Restore defaults
-  const restoreDefaults = () => {
-    chrome.storage.local.set({ allowedMethods: defaultMethods }, () => {
-      setAllowedMethods(defaultMethods);
-      setHasAlert(true)
-
-      // Restore alert state to default state
-      setTimeout(() => {
-        setHasAlert(false)
-      }, 3000)
-    });
-  };
-
-  return (
-    <div className="options__wrapper">
-      <Alert
-        active={hasAlert}
-        message={allowedMethods ? messages.alertRestoreDefault : messages.alertSave}
-      />
-
-      <h1 className="options__title">
-        {messages.title}
-      </h1>
-
-      <div className="options__sections">
-        <Section
-          title={messages.httpMethodsTitle}
-          subtitle={messages.httpMethodsSubtitle}
-        >
-          {defaultMethods.map((method) => (
-            <Checkbox
-              key={method}
-              value={method}
-              label={method}
-              checked={allowedMethods.includes(method)}
-              onChange={() => handleCheckboxChange(method)}
-            />
-          ))}
-        </Section>
-      </div>
-
-      <div className="options__actions">
-        <Button
-          contained
-          label={messages.buttonSave}
-          onClick={saveMethods}
-        />
-        <Button
-          outlined
-          label={messages.buttonRestoreDefault}
-          onClick={restoreDefaults}
-        />
-      </div>
-
-      <Footer
-        message={`v${pkgJson.version}`}
-      />
-    </div>
-  );
+  return <main className="options__wrapper">
+    <header className="app-header"><strong>accesso</strong><span lang="ja" aria-label="アクセッソ">{Array.from("アクセッソ", (character, index) => <span className="kana-character" aria-hidden="true" style={{ "--kana-index": index }} key={index}>{character}</span>)}</span></header>
+    <p className="eyebrow">Cross-origin requests</p><h1>Open the way.</h1>
+    <p className="intro">Adjust CORS response headers while testing in your browser.</p>
+    <div className="status"><div><strong>Accesso</strong><small>{enabled ? 'Enabled in this browser' : 'Disabled'}</small></div><span className={`dot ${enabled ? 'active' : ''}`} aria-hidden="true" /></div>
+    <button className="primary" type="button" onClick={toggle} disabled={busy}>{enabled ? 'Disable Accesso' : 'Enable Accesso'}</button>
+    <section className="methods"><h2>Allowed methods</h2><p>Select the methods to include in responses.</p>
+      <div className="methods__list">{defaultMethods.map(method => <Checkbox key={method} value={method} label={method} checked={methods.includes(method)} onChange={() => { setMessage(''); setMethods(previous => previous.includes(method) ? previous.filter(item => item !== method) : [...previous, method]); }} />)}</div>
+    </section>
+    <div className="actions"><button className="primary" type="button" onClick={() => save(methods, 'Settings saved.')}>Save changes</button><button className="secondary" type="button" onClick={() => save(defaultMethods, 'Defaults restored.')}>Restore defaults</button></div>
+    <p className="feedback" role="status" aria-live="polite">{error || message}</p>
+    <footer>v{pkgJson.version}</footer>
+  </main>;
 }
-
-export default App;

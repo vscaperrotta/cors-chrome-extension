@@ -1,24 +1,22 @@
-<h3 align='center'>コルソ - Cors</h3>
-<p align='center'>Chrome Extension</p>
-
-<br />
+<h3 align='center'>Accesso - アクセッソ</h3>
 <br />
 <div align='center'>
-   <img src='./assets/icon.png' width='64' />
+   <img src='./public/icons/icon128.png' width='48' />
 </div>
 <br />
-<br />
-<br />
 
-**Cors** is a Google Chrome extension designed to help developers test cross-origin requests by bypassing the browser’s CORS policy.
+**Accesso** is a Google Chrome extension designed to help developers test cross-origin requests by bypassing the browser’s CORS policy.
 
-![Cors Screenshot](assets/screenshot.png)
+![Accesso in the browser](assets/01-popup.png)
+
+[Chrome Web Store images](assets/)
 
 ---
 
 ## Key Features
 
-- **HTTP**: Allow you to bypass CORS browser policy to dev in test environments.
+- **CORS testing**: Enable or disable response header changes from the toolbar popup and configure the allowed HTTP methods.
+- **Appearance**: The popup follows the system light or dark theme.
 
 ---
 
