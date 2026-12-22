@@ -1,24 +1,22 @@
-<h3 align='center'>コルソ - Cors</h3>
-<p align='center'>Chrome Extension</p>
-
-<br />
+<h3 align='center'>Accesso - アクセッソ</h3>
 <br />
 <div align='center'>
-   <img src='./assets/icon.png' width='64' />
+   <img src='./public/icons/icon128.png' width='48' />
 </div>
 <br />
-<br />
-<br />
 
-**Cors** is a Google Chrome extension designed to simplify CSS analysis on a webpage.
+**Accesso** is a Google Chrome extension designed to help developers test cross-origin requests by bypassing the browser’s CORS policy.
 
-![Cors Screenshot](assets/screenshot.png)
+![Accesso in the browser](assets/01-popup.png)
+
+[Chrome Web Store images](assets/)
 
 ---
 
 ## Key Features
 
-- **HTTP**: Allow you to bypass CORS browser policy to dev in test environments.
+- **CORS testing**: Enable or disable response header changes from the toolbar popup and configure the allowed HTTP methods.
+- **Appearance**: The popup follows the system light or dark theme.
 
 ---
 
@@ -26,19 +24,19 @@
 
 1. Clone this repository:
    ```bash
-   git clone https://github.com/vscaperrotta/inspecto-chrome-extension
+   git clone https://github.com/vscaperrotta/cors-chrome-extension
    ```
-2. Install dependencies with Yarn:
+2. Install dependencies with npm:
    ```bash
-   yarn install
+   npm install
    ```
 3. Start the development environment:
    ```bash
-   yarn dev
+   npm run dev
    ```
 4. Create a production build:
    ```bash
-   yarn build
+   npm run build
    ```
 5. Load the extension in Chrome:
    - Go to `chrome://extensions/`
@@ -49,25 +47,24 @@
 
 ## Available Scripts
 
-Scripts can be run using Yarn:
+Scripts can be run using npm:
 
 - **Development**:
   ```bash
-  yarn dev
+  npm run dev
   ```
   Starts the development environment with Vite.
 
 - **Build**:
   ```bash
-  yarn build
+  npm run build
   ```
-  Generates the production build.
+  Generates the production build, manifest, and ZIP archive.
 
-- **Clear**:
-  ```bash
-  yarn clear
-  ```
-  Clean local dist folder.
+- **Periodic build**: `npm run build:watch` runs a full build immediately and every minute. Stop it with `Ctrl+C` and reload the extension in Chrome after each build.
+- **ZIP**: `npm run zip` runs the full build and creates the ZIP archive.
+- **Lint**: `npm run lint` runs ESLint.
+- **Preview**: `npm run preview` serves the production build locally.
 
 ---
 
@@ -83,17 +80,19 @@ Scripts can be run using Yarn:
 
 ## Main Dependencies
 
-- **React** (`^19.0.0`) and **React DOM** (`^19.0.0`) for UI management.
-- **Sass** (`^1.83.4`) for advanced styling.
-- **webextension-polyfill** (`^0.12.0`) for cross-browser compatibility.
-- **vite-plugin-static-copy** (`^2.2.0`) to manage static files.
+- **React** and **React DOM** for the interface.
+- **Vite** for development and production builds.
+- **Sass** for styling.
+- **webextension-polyfill** for browser extension APIs.
+
+Dependency versions are listed in `package.json` and the lockfile.
 
 ---
 
 ## Requirements
 
-- **Node.js**: >= 20.18.x
-- **Package Manager**: Yarn (v4.5.0)
+- **Node.js**: >= 24.24.0 (the version in `.nvmrc`)
+- **Package Manager**: npm (11.21.3)
 
 ---
 

@@ -1,5 +1,5 @@
 const messages = {
-  title: 'CORS Options',
+  title: 'Accesso Options',
   httpMethodsTitle: 'Edit HTTP methods',
   httpMethodsSubtitle: 'Select which HTTP methods you want to allow:',
   buttonSave: "Save",
